@@ -1,0 +1,112 @@
+class Trie {
+    class Node {
+        Node[] children = new Node[26];
+        boolean isEnd;
+    }
+
+    Node root = new Node();
+
+    public void insert(String word) {
+        Node curr = root;
+
+        for (char ch : word.toCharArray()) {
+            int index = ch - 'a';
+
+            if (curr.children[index] == null) {
+                curr.children[index] = new Node();
+            }
+
+            curr = curr.children[index];
+        }
+
+        curr.isEnd = true;
+    }
+
+    public boolean read(String word) {
+        Node curr = root;
+
+        for (char ch : word.toCharArray()) {
+            int index = ch - 'a';
+
+            if (curr.children[index] == null) {
+                return false;
+            }
+
+            curr = curr.children[index];
+        }
+
+        return curr.isEnd;
+    }
+
+    public boolean update(String oldWord, String newWord) {
+        if (!delete(oldWord)) {
+            return false;
+        }
+
+        insert(newWord);
+        return true;
+    }
+
+    public boolean delete(String word) {
+        return deleteHelper(root, word, 0);
+    }
+
+    private boolean deleteHelper(Node curr, String word, int depth) {
+        if (curr == null) {
+            return false;
+        }
+
+        if (depth == word.length()) {
+            if (!curr.isEnd) {
+                return false;
+            }
+
+            curr.isEnd = false;
+            return true;
+        }
+
+        int index = word.charAt(depth) - 'a';
+
+        if (!deleteHelper(curr.children[index], word, depth + 1)) {
+            return false;
+        }
+
+        Node child = curr.children[index];
+
+        if (!child.isEnd && isEmpty(child)) {
+            curr.children[index] = null;
+        }
+
+        return true;
+    }
+
+    private boolean isEmpty(Node node) {
+        for (Node child : node.children) {
+            if (child != null) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public static void main(String[] args) {
+        Trie trie = new Trie();
+
+        trie.insert("apple");
+        trie.insert("app");
+        trie.insert("bat");
+
+        System.out.println(trie.read("apple"));
+        System.out.println(trie.read("app"));
+
+        trie.update("apple", "orange");
+
+        System.out.println(trie.read("orange"));
+        System.out.println(trie.read("apple"));
+
+        trie.delete("bat");
+
+        System.out.println(trie.read("bat"));
+    }
+}
